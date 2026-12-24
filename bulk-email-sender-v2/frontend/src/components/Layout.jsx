@@ -1,3 +1,4 @@
+import Brand from './Brand'
 import React, { useState, useEffect } from 'react'
 import { Outlet, NavLink, useNavigate, useLocation } from 'react-router-dom'
 import { useAuth } from '../hooks/useAuth'
@@ -64,8 +65,8 @@ export default function Layout() {
                     ${sidebarOpen ? 'translate-x-0 shadow-2xl' : '-translate-x-full'}`}
         aria-label="Sidebar"
       >
-        <div className="h-16 shrink-0 flex items-center justify-between lg:justify-center px-4 border-b border-slate-200">
-          <img src="/logo.png" alt="Bulk Email Sender Pro" className="h-10 w-auto object-contain" />
+        <div className="h-16 shrink-0 flex items-center justify-between lg:justify-start px-4 lg:px-6 border-b border-slate-200">
+          <Brand variant="sidebar" />
           <button
             className="lg:hidden p-2 -mr-2 rounded-lg text-slate-500 hover:bg-slate-100"
             onClick={() => setSidebarOpen(false)}
@@ -130,7 +131,7 @@ export default function Layout() {
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
             </svg>
           </button>
-          <img src="/logo.png" alt="" className="h-8 w-auto lg:hidden" />
+          <div className="flex lg:hidden"><Brand /></div>
           <div className="flex-1" />
           <NavLink
             to="/new-campaign"

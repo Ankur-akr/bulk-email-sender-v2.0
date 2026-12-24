@@ -1,3 +1,4 @@
+import Brand from '../components/Brand'
 import {useEffect, useState} from 'react'
 import Overview from '../components/Overview'
 import RecipientPreview from '../components/RecipientPreview'
@@ -33,7 +34,7 @@ export default function DemoPage() {
   const sum = key=>rows.reduce((n,c)=>n+c.stats[key],0)
   return <main className="max-w-6xl mx-auto px-4 py-6 space-y-5">
     <header className="flex justify-between items-center border-b pb-5">
-      <strong>Bulk Email Sender Pro</strong><a className="navbtn" href="/login">Exit demo →</a>
+      <Brand /><a className="navbtn" href="/login">Exit demo →</a>
     </header>
     <div className="bg-indigo-50 text-indigo-900 rounded-xl px-4 py-3 text-sm">
       <b>Interactive demo</b> · Sample data only. No email leaves this browser. Reload to reset.
