@@ -1,3 +1,4 @@
+import Brand from '../components/Brand'
 import React, { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useGoogleLogin } from '@react-oauth/google'
@@ -97,11 +98,7 @@ export default function LoginPage() {
   return (
     <div className="min-h-[100dvh] grid lg:grid-cols-[1.15fr_1fr] bg-white">
       <section className="intro text-white flex flex-col justify-center p-7 sm:p-12 lg:p-[7vw]">
-        <div className="flex gap-3 items-center font-semibold">
-          <svg className="w-10 h-10 bg-indigo-500 rounded-xl p-2" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-            <rect x="2" y="4" width="20" height="16" rx="3"/><path d="M3 6l9 7 9-7"/>
-          </svg>Bulk Email Sender Pro
-        </div>
+        <Brand variant="login" />
         <h1 className="text-3xl lg:text-5xl tracking-tight font-bold mt-6 lg:mt-16 leading-tight">One campaign.<br/>A personal touch.</h1>
         <p className="mt-4 text-indigo-100 max-w-md">Import a contact list, preview each message and track campaign results in one place.</p>
         <div className="intro-card rounded-3xl p-6 mt-10 hidden lg:block max-w-md">
