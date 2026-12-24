@@ -1,9 +1,9 @@
-import React, { useState, useCallback, useEffect, useRef } from 'react'
+import React, { useState, useCallback, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useDropzone } from 'react-dropzone'
 import { toast } from 'react-toastify'
 import { uploadCSV, sendEmails, getProgress, getSettings, downloadReport } from '../services/api'
-import { fillTemplate } from '../utils/template'
+import RecipientPreview from '../components/RecipientPreview'
 
 // Steps
 const STEPS = ['Upload CSV', 'Compose Email', 'Preview & Send']
@@ -17,8 +17,8 @@ function StepIndicator({ current }) {
             <div className="flex items-center gap-2">
               <div className={`
                 w-8 h-8 rounded-full flex items-center justify-center text-sm font-semibold transition-all
-                ${i < current ? 'bg-blue-600 text-white' :
-                  i === current ? 'bg-blue-600 text-white ring-4 ring-blue-100' :
+                ${i < current ? 'bg-indigo-600 text-white' :
+                  i === current ? 'bg-indigo-600 text-white ring-4 ring-indigo-100' :
                   'bg-slate-100 text-slate-400'}
               `}>
                 {i < current ? (
@@ -27,18 +27,18 @@ function StepIndicator({ current }) {
                   </svg>
                 ) : i + 1}
               </div>
-              <span className={`text-sm font-medium hidden sm:block ${i === current ? 'text-blue-700' : 'text-slate-500'}`}>
+              <span className={`text-sm font-medium hidden sm:block ${i === current ? 'text-indigo-700' : 'text-slate-500'}`}>
                 {label}
               </span>
             </div>
             {i < STEPS.length - 1 && (
-              <div className={`flex-1 h-0.5 mx-2 sm:mx-3 min-w-[1.5rem] ${i < current ? 'bg-blue-600' : 'bg-slate-200'}`} />
+              <div className={`flex-1 h-0.5 mx-2 sm:mx-3 min-w-[1.5rem] ${i < current ? 'bg-indigo-600' : 'bg-slate-200'}`} />
             )}
           </React.Fragment>
         ))}
       </div>
       {/* Mobile: only the current step's name fits, so show it underneath */}
-      <p className="sm:hidden text-center text-sm font-medium text-blue-700 mt-3">
+      <p className="sm:hidden text-center text-sm font-medium text-indigo-700 mt-3">
         Step {current + 1} of {STEPS.length}: {STEPS[current]}
       </p>
     </div>
@@ -47,31 +47,40 @@ function StepIndicator({ current }) {
 
 function ProgressPanel({ campaignId, onDone, onFailed }) {
   const [progress, setProgress] = useState({ total: 0, sent: 0, failed: 0, pending: 0, percentage: 0, status: 'sending' })
-  const intervalRef = useRef(null)
+  const [offline,setOffline] = useState(false)
 
   useEffect(() => {
+    let cancelled = false
+    let timer
+    let failures = 0
     const poll = async () => {
+      let data
       try {
-        const res = await getProgress(campaignId)
-        setProgress(res.data)
-        if (res.data.status === 'completed') {
-          clearInterval(intervalRef.current)
-          onDone(res.data)
-        } else if (res.data.status === 'failed') {
-          clearInterval(intervalRef.current)
-          onFailed?.(res.data)
-        }
-      } catch (_) {}
+        data = (await getProgress(campaignId)).data
+      } catch {
+        if (cancelled) return
+        setOffline(true)
+        failures++
+        timer = setTimeout(poll, Math.min(30000, 1500 * 2 ** failures))
+        return
+      }
+      if (cancelled) return
+      failures = 0
+      setOffline(false)
+      setProgress(data)
+      if (data.status === 'completed') onDone(data)
+      else if (data.status === 'failed') onFailed?.(data)
+      else timer = setTimeout(poll, 1500)
     }
     poll()
-    intervalRef.current = setInterval(poll, 1500)
-    return () => clearInterval(intervalRef.current)
+    return () => { cancelled = true; clearTimeout(timer) }
   }, [campaignId])
 
   const pct = Math.round(progress.percentage || 0)
 
   return (
     <div className="bg-white rounded-xl border border-slate-200 p-4 sm:p-6 space-y-5">
+      {offline && <p role="status" className="text-sm text-amber-800">Progress updates paused. Reconnecting automatically. Please avoid resending.</p>}
       <div className="flex items-center gap-3">
         {progress.status === 'failed' ? (
           <div className="w-10 h-10 bg-red-50 rounded-full flex items-center justify-center shrink-0">
@@ -80,8 +89,8 @@ function ProgressPanel({ campaignId, onDone, onFailed }) {
             </svg>
           </div>
         ) : progress.status !== 'completed' ? (
-          <div className="w-10 h-10 bg-blue-50 rounded-full flex items-center justify-center shrink-0">
-            <div className="w-5 h-5 border-2 border-blue-500 border-t-transparent rounded-full animate-spin" />
+          <div className="w-10 h-10 bg-indigo-50 rounded-full flex items-center justify-center shrink-0">
+            <div className="w-5 h-5 border-2 border-indigo-500 border-t-transparent rounded-full animate-spin" />
           </div>
         ) : (
           <div className="w-10 h-10 bg-green-50 rounded-full flex items-center justify-center shrink-0">
@@ -98,14 +107,14 @@ function ProgressPanel({ campaignId, onDone, onFailed }) {
             <p className="text-xs text-slate-400 mt-0.5 truncate">Sending to: {progress.current_email}</p>
           )}
         </div>
-        <span className="ml-auto pl-2 text-xl sm:text-2xl font-bold text-blue-600">{pct}%</span>
+        <span className="ml-auto pl-2 text-xl sm:text-2xl font-bold text-indigo-600">{pct}%</span>
       </div>
 
       {/* Progress bar */}
       <div>
         <div className="h-3 bg-slate-100 rounded-full overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${progress.status !== 'completed' ? 'progress-striped' : ''} bg-blue-500`}
+            className={`h-full rounded-full transition-all duration-500 ${progress.status !== 'completed' ? 'progress-striped' : ''} bg-indigo-500`}
             style={{ width: `${pct}%` }}
           />
         </div>
@@ -115,7 +124,7 @@ function ProgressPanel({ campaignId, onDone, onFailed }) {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {[
           { label: 'Total', value: progress.total, color: 'text-slate-700' },
-          { label: 'Sent', value: progress.sent, color: 'text-green-600' },
+          { label: 'Accepted', value: progress.sent, color: 'text-green-600' },
           { label: 'Failed', value: progress.failed, color: 'text-red-500' },
           { label: 'Remaining', value: progress.pending, color: 'text-orange-500' },
         ].map(({ label, value, color }) => (
@@ -242,7 +251,7 @@ Your Team`
             {...getRootProps()}
             className={`
               border-2 border-dashed rounded-xl p-6 sm:p-10 text-center cursor-pointer transition-all
-              ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-slate-200 hover:border-blue-300 hover:bg-slate-50'}
+              ${isDragActive ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:border-indigo-300 hover:bg-slate-50'}
             `}
           >
             <input {...getInputProps()} />
@@ -253,7 +262,7 @@ Your Team`
               </svg>
             </div>
             {isDragActive ? (
-              <p className="text-blue-600 font-medium">Drop your CSV here</p>
+              <p className="text-indigo-600 font-medium">Drop your CSV here</p>
             ) : (
               <>
                 <p className="text-slate-700 font-medium">
@@ -327,7 +336,7 @@ Bob,bob@example.com`}
             <button
               disabled={!csvData || csvData.valid_count === 0}
               onClick={() => setStep(1)}
-              className="flex-1 sm:flex-none px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 sm:flex-none px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Continue →
             </button>
@@ -350,7 +359,7 @@ Bob,bob@example.com`}
                 value={campaignName}
                 onChange={e => setCampaignName(e.target.value)}
                 placeholder="e.g. Welcome Emails - June 2025"
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -362,7 +371,7 @@ Bob,bob@example.com`}
                 value={subject}
                 onChange={e => setSubject(e.target.value)}
                 placeholder="e.g. Welcome {name}! Your invitation is here"
-                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="w-full px-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
             </div>
             <div>
@@ -378,7 +387,7 @@ Bob,bob@example.com`}
                     aria-checked={useHtml}
                     aria-label="HTML mode"
                     onClick={() => setUseHtml(!useHtml)}
-                    className={`relative w-11 h-6 rounded-full transition-colors ${useHtml ? 'bg-blue-500' : 'bg-slate-300'}`}
+                    className={`relative w-11 h-6 rounded-full transition-colors ${useHtml ? 'bg-indigo-500' : 'bg-slate-300'}`}
                   >
                     <span className={`absolute top-0.5 left-0.5 w-5 h-5 bg-white rounded-full shadow transition-transform ${useHtml ? 'translate-x-5' : 'translate-x-0'}`} />
                   </button>
@@ -389,7 +398,7 @@ Bob,bob@example.com`}
                 onChange={e => setBodyText(e.target.value)}
                 rows={10}
                 placeholder={PLACEHOLDER_EXAMPLE}
-                className="w-full px-4 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono resize-y"
+                className="w-full px-4 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono resize-y"
               />
               {useHtml && (
                 <>
@@ -399,7 +408,7 @@ Bob,bob@example.com`}
                     onChange={e => setBodyHtml(e.target.value)}
                     rows={8}
                     placeholder="<p>Dear <strong>{name}</strong>,</p>"
-                    className="w-full px-4 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 font-mono resize-y"
+                    className="w-full px-4 py-3 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 font-mono resize-y"
                   />
                 </>
               )}
@@ -407,11 +416,11 @@ Bob,bob@example.com`}
           </div>
 
           {/* Placeholder guide */}
-          <div className="bg-blue-50 border border-blue-100 rounded-lg p-4">
-            <p className="text-sm font-medium text-blue-800 mb-2">Available Placeholders</p>
+          <div className="bg-indigo-50 border border-indigo-100 rounded-lg p-4">
+            <p className="text-sm font-medium text-indigo-800 mb-2">Available Placeholders</p>
             <div className="flex flex-wrap gap-2">
               {['name', 'email', ...(csvData?.contacts[0] ? Object.keys(csvData.contacts[0]).filter(k => k !== 'name' && k !== 'email') : [])].map(ph => (
-                <code key={ph} className="px-2 py-0.5 bg-white border border-blue-200 rounded text-xs text-blue-700 font-mono">
+                <code key={ph} className="px-2 py-0.5 bg-white border border-indigo-200 rounded text-xs text-indigo-700 font-mono">
                   {`{${ph}}`}
                 </code>
               ))}
@@ -425,7 +434,7 @@ Bob,bob@example.com`}
             <button
               disabled={!campaignName || !subject || !bodyText}
               onClick={() => setStep(2)}
-              className="flex-1 sm:flex-none px-5 py-2.5 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex-1 sm:flex-none px-5 py-2.5 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               Continue →
             </button>
@@ -455,17 +464,8 @@ Bob,bob@example.com`}
                 </div>
               </div>
 
-              {/* Email preview with first contact */}
-              <div>
-                <p className="text-sm font-medium text-slate-700 mb-2">Email preview (first contact):</p>
-                <div className="border border-slate-200 rounded-lg p-4 bg-slate-50">
-                  <p className="text-xs text-slate-500 mb-1">Subject: {fillTemplate(subject, csvData?.contacts[0])}</p>
-                  <hr className="border-slate-200 my-2" />
-                  <pre className="text-sm text-slate-700 whitespace-pre-wrap break-words font-sans leading-relaxed">
-                    {fillTemplate(bodyText, csvData?.contacts[0])}
-                  </pre>
-                </div>
-              </div>
+              <h3 className="font-medium text-sm">Plain text preview</h3>
+              <RecipientPreview contacts={csvData.contacts} subject={subject} body={bodyText}/>
 
               <div className="flex justify-between gap-3">
                 <button onClick={() => setStep(1)} className="px-5 py-2.5 text-slate-600 text-sm font-medium rounded-lg hover:bg-slate-100 transition-colors">
@@ -501,7 +501,7 @@ Bob,bob@example.com`}
               onFailed={() => toast.error('Campaign failed. Check the campaign page for details.')}
               onDone={(finalStats) => {
                 setDone(true)
-                toast.success(`Campaign complete! ${finalStats.sent} sent, ${finalStats.failed} failed.`)
+                toast.success(`Campaign complete! ${finalStats.sent} accepted, ${finalStats.failed} failed.`)
               }}
             />
           )}

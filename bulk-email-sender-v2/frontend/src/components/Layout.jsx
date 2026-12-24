@@ -19,10 +19,10 @@ const navItems = [
 function Avatar({ user }) {
   return user?.picture ? (
     <img src={user.picture} alt="" referrerPolicy="no-referrer"
-         className="w-9 h-9 rounded-full object-cover ring-2 ring-blue-100" />
+         className="w-9 h-9 rounded-full object-cover ring-2 ring-indigo-100" />
   ) : (
-    <div className="w-9 h-9 bg-blue-100 rounded-full flex items-center justify-center">
-      <span className="text-blue-700 text-sm font-semibold">{user?.name?.[0]?.toUpperCase() || 'U'}</span>
+    <div className="w-9 h-9 bg-indigo-100 rounded-full flex items-center justify-center">
+      <span className="text-indigo-700 text-sm font-semibold">{user?.name?.[0]?.toUpperCase() || 'U'}</span>
     </div>
   )
 }
@@ -84,7 +84,7 @@ export default function Layout() {
               to={item.to}
               className={({ isActive }) =>
                 `flex items-center gap-3 px-3 py-3 lg:py-2.5 rounded-lg text-sm font-medium transition-colors ${
-                  isActive ? 'bg-blue-50 text-blue-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                  isActive ? 'bg-indigo-50 text-indigo-700' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
                 }`}
             >
               {item.icon}
@@ -134,7 +134,7 @@ export default function Layout() {
           <div className="flex-1" />
           <NavLink
             to="/new-campaign"
-            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-blue-600 text-white text-sm font-medium rounded-lg hover:bg-blue-700 active:bg-blue-800 transition-colors"
+            className="flex items-center gap-2 px-3 sm:px-4 py-2 bg-indigo-600 text-white text-sm font-medium rounded-lg hover:bg-indigo-700 active:bg-indigo-800 transition-colors"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />

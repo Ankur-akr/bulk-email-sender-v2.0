@@ -32,7 +32,7 @@ api.interceptors.response.use(
       localStorage.removeItem('access_token')
       localStorage.removeItem('user')
       window.location.href = '/login'
-    } else if (err.response?.status !== 404) {
+    } else if (err.response?.status !== 404 && !err.config?.quiet) {
       toast.error(msg)
     }
     return Promise.reject(err)
@@ -48,7 +48,7 @@ export const adminLogin = (username, password) =>
 
 export const getMe = () => api.get('/auth/me')
 
-export const getGoogleClientId = () => api.get('/auth/google-client-id')
+export const getGoogleClientId = () => api.get('/auth/google-client-id', { quiet: true })
 
 // ── Dashboard ─────────────────────────────────────────────────────────────────
 export const getDashboardStats = () => api.get('/campaigns/dashboard')
@@ -70,7 +70,7 @@ export const uploadCSV = (file) => {
 
 // ── Emails ────────────────────────────────────────────────────────────────────
 export const sendEmails = (data) => api.post('/emails/send', data)
-export const getProgress = (campaignId) => api.get(`/emails/progress/${campaignId}`)
+export const getProgress = (campaignId) => api.get(`/emails/progress/${campaignId}`, { quiet: true })
 export const verifyCredentials = () => api.post('/emails/verify-credentials')
 
 // ── Reports ───────────────────────────────────────────────────────────────────
@@ -96,3 +96,4 @@ export const getSettings = () => api.get('/settings/')
 export const updateSettings = (data) => api.put('/settings/', data)
 
 export default api
+
