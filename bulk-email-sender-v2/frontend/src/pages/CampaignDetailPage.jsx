@@ -1,3 +1,4 @@
+import { metrics } from '../utils/metrics'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
@@ -59,8 +60,7 @@ export default function CampaignDetailPage() {
   if (!campaign && loading) return <Spinner />
   if (!campaign) return <p className="text-slate-500">Campaign not found.</p>
 
-  const rate = campaign.stats.total > 0 ? Math.round((campaign.stats.sent / campaign.stats.total) * 100) : 0
-  const pages = Math.max(1, Math.ceil(total / PAGE_SIZE))
+  const {rate, label, progress} = metrics(campaign.stats)
   const canDownload = campaign.status === 'completed' || campaign.status === 'failed'
 
   const DownloadIcon = (
@@ -89,9 +89,9 @@ export default function CampaignDetailPage() {
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
         {[
           { label: 'Total', value: campaign.stats.total, color: 'text-slate-800' },
-          { label: 'Sent', value: campaign.stats.sent, color: 'text-green-600' },
+          { label: 'Accepted', value: campaign.stats.sent, color: 'text-green-600' },
           { label: 'Failed', value: campaign.stats.failed, color: 'text-red-500' },
-          { label: 'Success Rate', value: `${rate}%`, color: rate >= 90 ? 'text-green-600' : 'text-orange-500' },
+          { label: 'Acceptance rate', value: label, color: rate >= 90 ? 'text-green-600' : 'text-orange-500' },
         ].map(({ label, value, color }) => (
           <div key={label} className="bg-white rounded-xl border border-slate-200 p-3 sm:p-4 text-center">
             <p className={`text-xl sm:text-2xl font-bold ${color}`}>{value}</p>
@@ -103,11 +103,11 @@ export default function CampaignDetailPage() {
       {/* Progress */}
       <div className="bg-white rounded-xl border border-slate-200 p-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm text-slate-600">Delivery Progress{isLive ? ' (live)' : ''}</span>
-          <span className="text-sm font-semibold text-slate-800">{rate}%</span>
+          <span className="text-sm text-slate-600">Processing progress{isLive ? ' (live)' : ''}</span>
+          <span className="text-sm font-semibold text-slate-800">{progress}%</span>
         </div>
         <div className="h-2.5 bg-slate-100 rounded-full overflow-hidden">
-          <div className={`h-full bg-green-500 rounded-full transition-all duration-500 ${isLive ? 'progress-striped' : ''}`} style={{ width: `${rate}%` }} />
+          <div className={`h-full bg-green-500 rounded-full transition-all duration-500 ${isLive ? 'progress-striped' : ''}`} style={{ width: `${progress}%` }} />
         </div>
       </div>
 
@@ -145,7 +145,7 @@ export default function CampaignDetailPage() {
               value={search}
               onChange={e => { setSearch(e.target.value); setPage(1) }}
               placeholder="Search by name or email..."
-              className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+              className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div className="flex items-center gap-1">
@@ -154,7 +154,7 @@ export default function CampaignDetailPage() {
                 key={f || 'all'}
                 onClick={() => { setFilter(f); setPage(1) }}
                 className={`px-3 py-2 rounded-lg text-xs font-medium capitalize transition-colors ${
-                  filter === f ? 'bg-blue-600 text-white' : 'text-slate-500 hover:bg-slate-100'
+                  filter === f ? 'bg-indigo-600 text-white' : 'text-slate-500 hover:bg-slate-100'
                 }`}
               >
                 {f || 'All'}

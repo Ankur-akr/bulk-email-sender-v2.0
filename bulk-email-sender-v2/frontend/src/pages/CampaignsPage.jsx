@@ -1,10 +1,11 @@
+import { metrics } from '../utils/metrics'
 import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getCampaigns } from '../services/api'
 import StatusBadge from '../components/StatusBadge'
 import Spinner from '../components/Spinner'
 
-const rateColor = (rate) => (rate >= 90 ? 'text-green-600' : rate >= 70 ? 'text-orange-500' : 'text-red-500')
+const rateColor = (rate) => (rate === null ? "text-slate-500" : rate >= 90 ? 'text-green-600' : rate >= 70 ? 'text-orange-500' : 'text-red-500')
 const fmtDate = (d) => new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
 
 export default function CampaignsPage() {
@@ -23,7 +24,7 @@ export default function CampaignsPage() {
   const filtered = campaigns.filter(c =>
     c.name.toLowerCase().includes(q) || c.subject.toLowerCase().includes(q)
   )
-  const rateOf = (c) => (c.stats.total > 0 ? Math.round((c.stats.sent / c.stats.total) * 100) : 0)
+
 
   return (
     <div className="space-y-4 sm:space-y-5">
@@ -43,7 +44,7 @@ export default function CampaignsPage() {
           value={search}
           onChange={e => setSearch(e.target.value)}
           placeholder="Search campaigns..."
-          className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 bg-white"
+          className="w-full pl-9 pr-4 py-2.5 border border-slate-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 bg-white"
         />
       </div>
 
@@ -54,7 +55,7 @@ export default function CampaignsPage() {
           <div className="text-center py-14 px-4">
             <p className="text-slate-500 text-sm">{search ? 'No campaigns match your search' : 'No campaigns yet'}</p>
             {!search && (
-              <Link to="/new-campaign" className="mt-3 inline-block text-blue-600 text-sm hover:underline">
+              <Link to="/new-campaign" className="mt-3 inline-block text-indigo-600 text-sm hover:underline">
                 Create your first campaign
               </Link>
             )}
@@ -64,7 +65,7 @@ export default function CampaignsPage() {
             {/* Mobile: cards */}
             <ul className="md:hidden divide-y divide-slate-100">
               {filtered.map(c => {
-                const rate = rateOf(c)
+                const {rate,label} = metrics(c.stats)
                 return (
                   <li key={c.id}>
                     <Link to={`/campaigns/${c.id}`} className="block px-4 py-3.5 active:bg-slate-50">
@@ -77,9 +78,9 @@ export default function CampaignsPage() {
                       </div>
                       <div className="mt-2.5 grid grid-cols-4 gap-2 text-center">
                         <div><p className="text-sm font-semibold text-slate-700">{c.stats.total}</p><p className="text-[11px] text-slate-400">Total</p></div>
-                        <div><p className="text-sm font-semibold text-green-600">{c.stats.sent}</p><p className="text-[11px] text-slate-400">Sent</p></div>
+                        <div><p className="text-sm font-semibold text-green-600">{c.stats.sent}</p><p className="text-[11px] text-slate-400">Accepted</p></div>
                         <div><p className="text-sm font-semibold text-red-500">{c.stats.failed}</p><p className="text-[11px] text-slate-400">Failed</p></div>
-                        <div><p className={`text-sm font-semibold ${rateColor(rate)}`}>{rate}%</p><p className="text-[11px] text-slate-400">Success</p></div>
+                        <div><p className={`text-sm font-semibold ${rateColor(rate)}`}>{label}</p><p className="text-[11px] text-slate-400">Acceptance</p></div>
                       </div>
                       <p className="mt-2 text-[11px] text-slate-400">{fmtDate(c.created_at)}</p>
                     </Link>
@@ -97,18 +98,18 @@ export default function CampaignsPage() {
                     <th className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide px-4 py-3">Date</th>
                     <th className="text-left text-xs font-medium text-slate-500 uppercase tracking-wide px-4 py-3">Status</th>
                     <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wide px-4 py-3">Total</th>
-                    <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wide px-4 py-3">Sent</th>
+                    <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wide px-4 py-3">Accepted</th>
                     <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wide px-4 py-3">Failed</th>
-                    <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wide px-6 py-3">Success</th>
+                    <th className="text-right text-xs font-medium text-slate-500 uppercase tracking-wide px-6 py-3">Acceptance</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-50">
                   {filtered.map(c => {
-                    const rate = rateOf(c)
+                    const {rate,label} = metrics(c.stats)
                     return (
                       <tr key={c.id} className="hover:bg-slate-50 transition-colors">
                         <td className="px-6 py-3.5">
-                          <Link to={`/campaigns/${c.id}`} className="font-medium text-slate-900 hover:text-blue-600 text-sm block">{c.name}</Link>
+                          <Link to={`/campaigns/${c.id}`} className="font-medium text-slate-900 hover:text-indigo-600 text-sm block">{c.name}</Link>
                           <p className="text-xs text-slate-400 truncate max-w-xs">{c.subject}</p>
                         </td>
                         <td className="px-4 py-3.5 text-sm text-slate-500 whitespace-nowrap">{fmtDate(c.created_at)}</td>
@@ -117,7 +118,7 @@ export default function CampaignsPage() {
                         <td className="px-4 py-3.5 text-right text-sm font-medium text-green-600">{c.stats.sent}</td>
                         <td className="px-4 py-3.5 text-right text-sm font-medium text-red-500">{c.stats.failed}</td>
                         <td className="px-6 py-3.5 text-right">
-                          <span className={`text-sm font-semibold ${rateColor(rate)}`}>{rate}%</span>
+                          <span className={`text-sm font-semibold ${rateColor(rate)}`}>{label}</span>
                         </td>
                       </tr>
                     )

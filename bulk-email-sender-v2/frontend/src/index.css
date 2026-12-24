@@ -61,3 +61,14 @@ body {
 
 
 /* -------------------------------------------------------------------------- */
+
+
+.sheet { @apply min-w-0 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5 shadow-sm; }
+.bars { display:flex; align-items:end; gap:1%; margin-top:20px; height:112px; background:repeating-linear-gradient(to top,#e8eaf1 0 1px,transparent 1px 28px); }
+.navbtn { @apply font-medium text-sm text-indigo-700 disabled:text-slate-400; }
+.action { @apply inline-flex justify-center items-center rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white text-sm hover:bg-indigo-700 transition-colors disabled:opacity-60; }
+:focus-visible { outline:3px solid #818cf8; outline-offset:3px; }
+.intro {
+  background:radial-gradient(ellipse at 15% 85%,#6144d9,transparent 55%),linear-gradient(135deg,#111431,#242060 65%,#403a99);
+}
+.intro-card { background:linear-gradient(120deg,#ffffff21,#ffffff0a); border:1px solid #ffffff38; box-shadow:0 25px 55px #0f0e493d; backdrop-filter:blur(16px); }
